@@ -10,6 +10,8 @@ Read every `daily/{date}.json` from Monday to Sunday. None: stop with `no-dailie
 
 If the weekly exists, stop unless `--reprocess`. If a daily in the week was generated after it, report it as `stale`.
 
+In a daily, `parked` holds open items that were not raised lately. Read past it: they are in the action pool or in an earlier daily's list already, and they say nothing about this week.
+
 ### 2. The memory block
 
 Read, all optional: the previous weekly (last week's, or the newest earlier one, noting the gap), `longitudinal/themes.json`, the last monthly's watchlist, verdicts up to the end of Sunday, and which days in the four weeks before Monday have a brief.

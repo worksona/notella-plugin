@@ -7,9 +7,8 @@ How `notella-brief` (daily) renders `daily/{date}.json` into `daily/{date}.md`. 
 ## Sort orders
 
 - `resolved_today`: `origin_date` ascending (oldest open item first), then item text.
-- `top_priorities`: urgency high → medium → low, then status carried → new → resolved (dropped are not listed here), then `carried_since` ascending, then source page id.
+- `top_priorities` and `unresolved_questions`: the order `notella_brief.py arrange` gave them: new, then carried by urgency and latest raised, then resolved (dropped are not listed here). `parked` items are not rendered, only counted.
 - `new_decisions`: status carried → new → resolved, then confidence descending.
-- `unresolved_questions`: status carried → new → resolved, then `carried_since` ascending, then source page id.
 - Dropped items (any list): `carried_since` ascending, then text.
 - `key_entities_active`: grouped by `entity_type` in the order project, person, organization, concept, decision, task, place; alphabetical inside a group.
 - `momentum_signals`, `watch_tomorrow`: as returned (the model orders by salience).
@@ -41,9 +40,10 @@ Markers are plain ASCII so the file renders the same in a terminal, the desktop 
 resolved_count = len(resolved_today)
 carried_count  = count of items with status == carried across new_decisions, unresolved_questions, top_priorities
 new_count      = count of items with status == new across the same three lists
+parked_count   = count of items under parked
 ```
 
-The same three numbers go into the `synthesis.daily` event, so the subtitle and the event always agree.
+The same four numbers go into the `synthesis.daily` event, so the subtitle and the event always agree.
 
 ## Template
 
@@ -52,7 +52,7 @@ The same three numbers go into the `synthesis.daily` event, so the subtitle and 
 
 **Theme of the day:** {{theme_of_day}}
 
-**{{pages_analyzed}} pages analyzed** · {{resolved_count}} resolved · {{carried_count}} carried · {{new_count}} new
+**{{pages_analyzed}} pages analyzed** · {{resolved_count}} resolved · {{carried_count}} carried · {{new_count}} new{{#if parked_count}} · {{parked_count}} more open, not shown{{/if}}
 
 ## Synthesis Notes
 
@@ -146,9 +146,9 @@ Dropped: Draft the Toronto office memo (since 2026-04-29)
 
 ## Top Priorities
 
-- [!!] Follow up with JP Morgan contact on data access — — (carried since 2026-04-28)
 - [!!] Confirm Alice's Q2 bandwidth before the Sunshine kickoff — [2026-05-02-x7k2](../pages/2026-05-02-x7k2/)
 - [!] Document workstream-3 — [2026-05-02-w9m3](../pages/2026-05-02-w9m3/)
+- [!!] Follow up with JP Morgan contact on data access — — (carried since 2026-04-28)
 
 ## New Decisions
 

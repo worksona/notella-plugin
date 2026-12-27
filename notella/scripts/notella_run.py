@@ -1010,7 +1010,9 @@ def review_items(fac, day):
             t = text_of(w, "item", "text", "watch")
             if t:
                 add("watch", text_id(t), t, "daily/" + last, "%s#watch_tomorrow[%d]" % (ref, i))
-        for i, q in enumerate(b.get("unresolved_questions") or []):
+        parked = (b.get("parked") or {}).get("unresolved_questions") or []
+        for where, i, q in [("", i, q) for i, q in enumerate(b.get("unresolved_questions") or [])] + \
+                           [("parked.", i, q) for i, q in enumerate(parked)]:
             t = text_of(q, "question", "text", "item")
             q = q if isinstance(q, dict) else {}
             if not t or q.get("status") in ("resolved", "dropped"):
@@ -1019,7 +1021,7 @@ def review_items(fac, day):
             s = s.date() if s else dt.date.fromisoformat(last)
             if age(s) >= 3:
                 add("question", text_id(t), t, "carried since %s (%d days)" % (s, age(s)),
-                    "%s#unresolved_questions[%d]" % (ref, i))
+                    "%s#%sunresolved_questions[%d]" % (ref, where, i))
     else:
         notes.append("no earlier daily brief, so no watch items or questions")
     led, old = rows(fac.p("longitudinal", "commitments.ndjson")), 0
@@ -1495,7 +1497,8 @@ def selftest():
         os.makedirs(root + "/daily", exist_ok=True)
         B = {"generated_at": iso(now() - dt.timedelta(days=1)), "page_ids": [], "watch_tomorrow": ["A demo date is set"],
              "unresolved_questions": [{"question": "Who owns it?", "carried_since": "2026-01-01", "status": "carried"},
-                                      {"question": "Old?", "status": "resolved"}]}
+                                      {"question": "Old?", "status": "resolved"}],
+             "parked": {"unresolved_questions": [{"question": "Still there?", "carried_since": "2025-12-01", "status": "carried"}]}}
         json.dump(B, open(root + "/daily/2026-01-02.json", "w"))
         json.dump({"generated_at": iso(now() - dt.timedelta(hours=1)), "suggested_focus": ["Ship it"]},
                   open(root + "/weekly/2026-W01.json", "w"))
@@ -1528,13 +1531,14 @@ def selftest():
                 f.write(json.dumps({"task_id": text_id(t), "task": t, "source_date": d, "state": s}) + "\n")
         text = cmd_review(Facility(), parse("review", "--report"))
         lines = re.findall(r"^\s*\d+\.\s+\[([\w-]+)\]\s+(.+?)\s{2,}", text, re.M)
-        assert lines == [("watch", "A demo date is set"), ("question", "Who owns it?"), ("commitment", "Call Bo"),
+        assert lines == [("watch", "A demo date is set"), ("question", "Who owns it?"),
+                         ("question", "Still there?"), ("commitment", "Call Bo"),
                          ("focus", "Ship it")], text
         assert "1 commitments" in text and os.path.isfile(root + "/logs/review-pending.md")
-        assert "recorded" in cmd_verdict(Facility(), parse("verdict", "3", "done", "--note", "by phone"))
-        assert "already" in cmd_verdict(Facility(), parse("verdict", "3", "done", "--note", "by phone"))
-        cmd_verdict(Facility(), parse("verdict", "3", "carry"))
-        cmd_verdict(Facility(), parse("verdict", "3", "done"))                # changed back the same day
+        assert "recorded" in cmd_verdict(Facility(), parse("verdict", "4", "done", "--note", "by phone"))
+        assert "already" in cmd_verdict(Facility(), parse("verdict", "4", "done", "--note", "by phone"))
+        cmd_verdict(Facility(), parse("verdict", "4", "carry"))
+        cmd_verdict(Facility(), parse("verdict", "4", "done"))                # changed back the same day
         v = rows(root + "/longitudinal/verdicts.ndjson")
         assert [x["verdict"] for x in v] == ["done", "carry", "done"] and v[0]["target_id"] == text_id("Call Bo")
         assert "Call Bo" not in cmd_review(Facility(), parse("review"))

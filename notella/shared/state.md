@@ -78,7 +78,7 @@ Required envelope fields:
 | `project_slug`      | string?  | Optional; one of `manifest.yaml:projects.*.slug` or null. |
 | `evidence`          | object   | Kind-specific structured proof. |
 | `ingested_at`       | ISO-8601 | When the event was written. |
-| `harvester_version` | string   | `{skill}@{plugin version}`, e.g. `notella-extract@0.6.0`. |
+| `harvester_version` | string   | `{skill}@{plugin version}`, e.g. `notella-extract@0.6.1`. |
 
 Refuse to write any event missing required fields.
 

@@ -449,7 +449,7 @@ high_confidence_count: int
     "char_count": 1842
   },
   "ingested_at": "2026-05-02T09:15:13Z",
-  "harvester_version": "notella-read@0.6.0"
+  "harvester_version": "notella-read@0.6.1"
 }
 ```
 
@@ -542,7 +542,12 @@ key_entities_active:
     entity_type: person | project | organization | concept | place | task | decision
     activity_summary: string
 synthesis_notes: string
+parked:                                     # open items not raised in the last 7 days, same shapes
+  top_priorities: [...]
+  unresolved_questions: [...]
 ```
+
+Carried items also have `status`, `carried_since` and `last_raised`.
 
 The matching `daily/YYYY-MM-DD.md` is the human-readable narrative.
 

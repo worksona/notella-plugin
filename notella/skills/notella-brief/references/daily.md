@@ -23,7 +23,7 @@ Read, all optional:
 
 Build the carry pool in the prompt file's shape, from:
 
-- the previous brief's questions and priorities that are not `resolved` or `dropped`;
+- the previous brief's questions and priorities that are not `resolved` or `dropped`, **including those under `parked`**;
 - the weekly's `action_items_open` that are not `resolved` or `dropped`, **except any that a daily after that week already marked resolved or dropped**. Without this check a settled item comes back every day until the next weekly.
 
 An item found in both appears once, with the earlier date.
@@ -45,7 +45,9 @@ Take no actions from older shapes: not a daily's `actions` or `action_intelligen
 
 Use the system and user prompt in `daily-intelligence-prompt.md`, with the memory block whenever there is a previous brief or something in the pool. You are the model: read the bundle and write the JSON yourself, with no script guessing at the content. Stay inside `per_task_caps.daily_synthesis` for input as the prompt file says. Never drop a pool item to save output, even past the output cap.
 
-Before carrying an item, look for its answer in the day's transcripts, not only in the summaries. A carried item keeps the pool's `context`, `confidence` and `urgency`, unless a page today changes the urgency. It keeps its page too, so that the context and the page belong together. If today's page raises it again, say so in a momentum line.
+Before carrying an item, look for its answer in the day's transcripts, not only in the summaries. A carried item keeps the pool's `context`, `confidence` and `urgency`, unless a page today changes the urgency. It keeps its page too, so that the context and the page belong together. If a page today raises the same matter again, set `last_raised` to today on the item and say so in a momentum line. A name in common is not enough. Set `last_raised` on nothing else: the script fills in the rest.
+
+Put every item in its own list. The script decides what is shown.
 
 ### 4. Validate
 
@@ -59,16 +61,23 @@ The shape and field rules are at the end of the prompt file. Check with code:
 - `urgency` and `status` hold allowed values; `theme_of_day` is one sentence; `watch_tomorrow` has one to three.
 - With no pool, everything is new and `resolved_today` is empty.
 
-### 5. Render and write
+### 5. Arrange, render and write
 
-Render with `daily-md-template.md`; a missing page shows as `—`. Then:
+In the JSON, set `page_ids` to the ids of every page in the bundle, and `generated_at` to the time of writing. **Never leave `page_ids` out:** it is how `notella-run` knows which pages have been briefed. The pages themselves do not change.
+
+Write the validated JSON to `daily/{date}.json`, then:
+
+```
+python3 "$CLAUDE_PLUGIN_ROOT/scripts/notella_brief.py" arrange "$NL_DIR/daily/{date}.json"
+python3 "$CLAUDE_PLUGIN_ROOT/scripts/notella_brief.py" render  "$NL_DIR/daily/{date}.json"
+```
+
+`arrange` puts new items first, then the carried ones raised in the last 7 days: at most 10 priorities and 5 questions, by urgency and then the latest raised. It moves the other open items to `parked: {top_priorities, unresolved_questions}`. A parked item is still open: it is in the next pool, and comes back into view when a page raises it. If `arrange` says an item is missing, put it back and run it again. It prints the counts for the event. `render` writes the `.md` by `daily-md-template.md`. Then:
 
 ```
 state log-synthesis {kind: synthesis.daily, date, json, md,
-  evidence: {pages_analyzed, resolved_count, carried_count, new_count}}     # reprocess: true with --reprocess
+  evidence: {pages_analyzed, resolved_count, carried_count, new_count, parked_count}}     # reprocess: true with --reprocess
 ```
-
-In the JSON, set `page_ids` to the ids of every page in the bundle, and `generated_at` to the time of writing. **Never leave `page_ids` out:** it is how `notella-run` knows which pages have been briefed. The pages themselves do not change.
 
 ## Odd cases
 
