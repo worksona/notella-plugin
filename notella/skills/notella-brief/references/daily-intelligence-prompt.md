@@ -160,8 +160,8 @@ called), yesterday's WATCH TOMORROW and, when one exists, the month's WATCHLIST.
 
 Placement rules that follow from the above:
 - A carried item stays in the section the pool gives it (a weekly action is a
-  top_priorities item). Its source_page_id is the page that re-raised it today,
-  or the pool's source_page_id when no page mentioned it.
+  top_priorities item). Its source_page_id is the pool's. When a page in
+  today's bundle raises the same matter again, add last_raised with today's date.
 - A resolved item appears in resolved_today and ALSO once more in its own
   section with status=resolved, so the section shows what closed. It never
   appears as new.
@@ -209,7 +209,7 @@ Confirm or deny each in synthesis_notes where today's pages speak to it.
 Context only. Mention in synthesis_notes when a page speaks to one of these.
 {{monthly_watchlist_json}}
 
-Produce the complete DailyIntelligenceSchema output. Set date to "{{date}}". Set pages_analyzed to {{page_count}}. Every source_page_id must be one of the page_id values above, except on a carried item no page mentioned, where it is the pool's. Every carried item's text and carried_since must match the pool entry. Every resolved_today row must name a pool or pre-resolved item. watch_tomorrow has 1 to 3 entries. Be specific and grounded — use exact language from the source material where it adds precision.
+Produce the complete DailyIntelligenceSchema output. Set date to "{{date}}". Set pages_analyzed to {{page_count}}. Every source_page_id must be one of the page_id values above, except on a carried item, where it is the pool's. Every carried item's text and carried_since must match the pool entry. Every resolved_today row must name a pool or pre-resolved item. watch_tomorrow has 1 to 3 entries. Be specific and grounded — use exact language from the source material where it adds precision.
 ```
 
 When the memory heading is omitted (no predecessor and no open weekly actions) the final paragraph still applies; its carry clauses are vacuous.
@@ -251,12 +251,12 @@ When the memory heading is omitted (no predecessor and no open weekly actions) t
 Field rules, as Step 6 of the SKILL.md validates them:
 
 - `status` ∈ `new | carried | resolved | dropped` on every item of the three lists. `carried_since` (`YYYY-MM-DD`) is required when `status` is `carried`, `resolved` or `dropped` (it is the pool entry's value) and omitted when `new`.
-- `source_page_id` on a `carried` item is the page that re-raised it today, or the predecessor's when no page did; it may be null only for a weekly action no page mentioned.
+- `source_page_id` on a `carried` item is the pool's; it may be null. `last_raised` is today's date when a page today raised it again, and is otherwise left out: `notella_brief.py arrange` fills it.
 - `resolved_today[].item` is the pool wording verbatim; `origin_date` equals that entry's `carried_since`; `evidence_page_id` is in the bundle, or null with `evidence` beginning `verdict:`.
 - `watch_tomorrow` has 1–3 complete sentences; `theme_of_day` is one non-empty sentence.
 - When there is no memory block: every status `new`, `resolved_today` empty (unless a verdict pre-resolved a weekly action, which the pre-resolved list would have shown).
 
-`generated_at` is set by the skill, not the model. Counts for the event (`resolved_count`, `carried_count`, `new_count`) are derived by the skill from `resolved_today` and the three lists' statuses.
+`generated_at` is set by the skill, not the model. Counts for the event (`resolved_count`, `carried_count`, `new_count`, `parked_count`) are printed by `notella_brief.py arrange`.
 
 ## Differences from the app prompt
 

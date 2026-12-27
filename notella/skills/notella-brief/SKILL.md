@@ -25,7 +25,7 @@ Read `$CLAUDE_PLUGIN_ROOT/shared/state.md` first. `state <operation>` below and 
 
 ## Rules for both stages
 
-1. **Nothing open disappears.** Every item in the pool a stage builds comes back as carried, resolved or dropped, in its original words and with its original date. Silence is not resolution.
+1. **Nothing open disappears.** Every item in the pool a stage builds comes back as carried, resolved or dropped, in its original words and with its original date. Silence is not resolution. A daily shows only the recently raised ones; the rest stay open under `parked` in the same file.
 2. **Resolved needs evidence:** a quote from a page or brief, or a person's verdict.
 3. **A verdict beats the model.** Apply verdicts before the model sees the open items.
 4. **One prompt per stage.** Do not merge the two, or two dates, into one model step.
@@ -44,7 +44,8 @@ Dispatched as a subagent: log nothing, whoever dispatched you does. Run directly
 | File | What it is |
 |---|---|
 | `references/daily.md`, `weekly.md` | The steps for each stage |
-| `references/daily-intelligence-prompt.md`, `weekly-prompt.md` | The prompts, with input and output shapes, unchanged |
-| `references/daily-md-template.md`, `weekly-md-template.md` | How each JSON is rendered, unchanged |
+| `references/daily-intelligence-prompt.md`, `weekly-prompt.md` | The prompts, with input and output shapes |
+| `references/daily-md-template.md`, `weekly-md-template.md` | How each JSON is rendered |
+| `$CLAUDE_PLUGIN_ROOT/scripts/notella_brief.py` | `arrange` and `render` for the daily |
 
-The prompt and template files are exact copies, so they still use the old skill names and refer to steps in "the SKILL.md". **Where one disagrees with a stage file or this page, the copy loses.** Ignore any model named in a prompt file: `manifest.yaml` decides.
+The prompt and template files began as copies, so they still use the old skill names and refer to steps in "the SKILL.md". **Where one disagrees with a stage file or this page, the copy loses.** Ignore any model named in a prompt file: `manifest.yaml` decides.
