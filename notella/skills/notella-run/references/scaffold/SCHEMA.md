@@ -449,7 +449,7 @@ high_confidence_count: int
     "char_count": 1842
   },
   "ingested_at": "2026-05-02T09:15:13Z",
-  "harvester_version": "notella-read@0.6.1"
+  "harvester_version": "notella-read@0.6.2"
 }
 ```
 

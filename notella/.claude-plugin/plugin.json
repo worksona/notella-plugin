@@ -1,7 +1,7 @@
 {
   "name": "notella",
   "description": "The notella pipeline: seven Claude skills that turn photographed handwritten notebook pages in ~/notella/ into transcripts, drawings, actions, daily, weekly and monthly briefs, longitudinal themes, guiding principles and mental models, with a human review loop, duplicate-safe intake, image orientation checks and a log of what every model call used. Pairs with notella-desktop.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "author": {
     "name": "Worksona",
     "url": "https://github.com/worksona"

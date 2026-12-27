@@ -72,7 +72,7 @@ python3 "$CLAUDE_PLUGIN_ROOT/scripts/notella_brief.py" arrange "$NL_DIR/daily/{d
 python3 "$CLAUDE_PLUGIN_ROOT/scripts/notella_brief.py" render  "$NL_DIR/daily/{date}.json"
 ```
 
-`arrange` puts new items first, then the carried ones raised in the last 7 days: at most 10 priorities and 5 questions, by urgency and then the latest raised. It moves the other open items to `parked: {top_priorities, unresolved_questions}`. A parked item is still open: it is in the next pool, and comes back into view when a page raises it. If `arrange` says an item is missing, put it back and run it again. It prints the counts for the event. `render` writes the `.md` by `daily-md-template.md`. Then:
+`arrange` puts new items first, then the carried ones raised in the last 7 days: at most 10 priorities and 5 questions, those raised today first, then by urgency and the latest raised. It moves the other open items to `parked: {top_priorities, unresolved_questions}`. A parked item is still open: it is in the next pool, and comes back into view when a page raises it. If `arrange` says an item is missing, put it back and run it again. It prints the counts for the event; `carried_count` is the carried items shown, `parked_count` the rest. `render` writes the `.md` by `daily-md-template.md`. Then:
 
 ```
 state log-synthesis {kind: synthesis.daily, date, json, md,

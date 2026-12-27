@@ -13,7 +13,7 @@ The complete daily-synthesis prompt, self-contained in the plugin. It is the app
 | `{{previous_date}}` | date of the predecessor brief — the most recent `daily/{d}.json` with `d < date` (gaps skipped: a Monday reads the previous Friday); null on the first brief |
 | `{{previous_synthesis_notes}}` | `previous.synthesis_notes` |
 | `{{previous_momentum_json}}` | `previous.momentum_signals` |
-| `{{carry_pool_json}}` | the carry pool (shape below): every item of `previous.new_decisions`, `previous.unresolved_questions`, `previous.top_priorities` whose status is not `resolved` or `dropped`, plus every `action_items_open[]` item of the latest closed weekly not already in the pool (match on normalised text), minus items a `wrong` verdict removed |
+| `{{carry_pool_json}}` | the carry pool (shape below): every item of `previous.unresolved_questions` and `previous.top_priorities`, `parked` included, whose status is not `resolved` or `dropped` (decisions are not carried), plus every `action_items_open[]` item of the latest closed weekly not already in the pool (match on normalised text), minus items a `wrong` verdict removed |
 | `{{weekly_week}}` | ISO week of the weekly that supplied the pool's `weekly_action` entries |
 | `{{pre_resolved_json}}` | pool items a `done` verdict closed: `[{item, origin_date, evidence: "verdict:{target_id} — {note}"}]` |
 | `{{pre_dropped_json}}` | pool items a `drop` verdict closed: `[{item, section, carried_since}]` |

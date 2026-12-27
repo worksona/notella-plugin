@@ -7,7 +7,7 @@ How `notella-brief` (daily) renders `daily/{date}.json` into `daily/{date}.md`. 
 ## Sort orders
 
 - `resolved_today`: `origin_date` ascending (oldest open item first), then item text.
-- `top_priorities` and `unresolved_questions`: the order `notella_brief.py arrange` gave them: new, then carried by urgency and latest raised, then resolved (dropped are not listed here). `parked` items are not rendered, only counted.
+- `top_priorities` and `unresolved_questions`: the order `notella_brief.py arrange` gave them: new, then carried (raised today first, then by urgency and latest raised), then resolved (dropped are not listed here). `parked` items are not rendered, only counted.
 - `new_decisions`: status carried → new → resolved, then confidence descending.
 - Dropped items (any list): `carried_since` ascending, then text.
 - `key_entities_active`: grouped by `entity_type` in the order project, person, organization, concept, decision, task, place; alphabetical inside a group.
@@ -52,7 +52,7 @@ The same four numbers go into the `synthesis.daily` event, so the subtitle and t
 
 **Theme of the day:** {{theme_of_day}}
 
-**{{pages_analyzed}} pages analyzed** · {{resolved_count}} resolved · {{carried_count}} carried · {{new_count}} new{{#if parked_count}} · {{parked_count}} more open, not shown{{/if}}
+**{{pages_analyzed}} page{{#if more than one}}s{{/if}} analyzed** · {{resolved_count}} resolved · {{carried_count}} carried · {{new_count}} new{{#if parked_count}} · {{parked_count}} more open, not shown{{/if}}
 
 ## Synthesis Notes
 
