@@ -12,7 +12,7 @@ diagram-heavy, mixed, low-contrast scans, pages that were stored upside down
 or sideways (now fixed), a sketch page and a sparse page.
 
 1. Each arm (one model) transcribes every case from `pages/<id>/derived/page.jpg`
-   with `notella-transcribe/references/transcribe-prompt.md`, reading nothing
+   with `notella-read/references/transcribe-prompt.md`, reading nothing
    else, and writes `<run>/<model>/<id>.json` with a `model_id` field. In
    Claude Code an arm is a subagent started with the Agent tool's `model`
    (`haiku`, `sonnet`, `opus`, `fable`), two batches of 8 pages per model.

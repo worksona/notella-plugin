@@ -1,43 +1,47 @@
 ---
 name: notella-composition
-description: "Map the page-level spatial composition of a notella page — zones, dominant flow, reading order, visual hierarchy, cross-zone connections, whitespace signal. Use whenever the user says 'map the layout of page X', 'what's the composition of this page', 'page-level spatial map', 'where do things sit on the page', or any request about page-level structure (distinct from any single diagram's internal layout). Always runs on every page. Reads through `notella-state`; writes `composition.json`. Idempotent unless `--reprocess` is passed."
+description: "Map the page-level spatial composition of a notella page — zones, dominant flow, reading order, visual hierarchy, cross-zone connections, whitespace signal. Use whenever the user says 'map the layout of page X', 'what's the composition of this page', 'page-level spatial map', 'where do things sit on the page', or any request about page-level structure (distinct from any single diagram's internal layout). Always runs on every page. Writes `composition.json`. Idempotent unless `--reprocess` is passed."
 ---
 
 # notella-composition — the page-level spatial mapper
+
+Read `$CLAUDE_PLUGIN_ROOT/shared/state.md` first. `state <operation>` below means an operation described there.
 
 Every page has a layout, even if it's "scattered". This skill captures it.
 
 ## Purpose
 
-Record the page's *macro* spatial structure — which zones contain what, in what reading order, with what hierarchy, connected how. This is distinct from `notella-diagram`'s `layout_semantics` (which describes a single diagram's internal layout).
+Record the page's *macro* spatial structure — which zones contain what, in what reading order, with what hierarchy, connected how. This is distinct from `notella-drawings` (diagram)'s `layout_semantics` (which describes a single diagram's internal layout).
 
 Composition is what later supports queries like: "show pages where the conclusion sits in the bottom-right" or "find pages with a clear left-right process flow".
 
 ## Inputs and outputs
 
-**Input:** Page at `phase=transcribed`. Reads `derived/page.jpg`, `transcribe.json`, optional `diagram.json` / `sketch.json` / `table.json` if they've already run (they may not have).
+**Input:** Page with `transcribe.json`. Reads `derived/page.jpg`, `transcribe.json`, optional `diagram.json` / `sketch.json` / `table.json` if they've already run (they may not have).
 
 **Output:**
 - `pages/{page-id}/composition.json`
-- No phase advance — composition is one of several Layer-1 specialists; phase advances to `enriched` only after all route_plan'd specialists complete (orchestrator's job).
-- A `pipeline.ndjson` line; no event (composition completion is rolled into `page.enriched`).
+- No phase advance — composition is one of several Layer-1 specialists; the page stays at `read`.
+- A `pipeline.ndjson` line; no event (composition completion is rolled into `page.extracted`).
 
 ## How a run executes
+
+> **Log the model use.** Dispatched as a subagent: log nothing, whoever dispatched you does. Run directly: run `python3 "$CLAUDE_PLUGIN_ROOT/scripts/notella_usage.py" now` before the first step and log at the end, as in `shared/state.md` → *Logging model calls*, with `--actor notella-composition --task composition`.
 
 ### Step 1 — Read configuration & page
 
 ```
-notella-state get-manifest → cost-controls.yaml:model_defaults.composition
-notella-state get-page {page-id}
-notella-state get-page-artifact {page-id, artifact: transcribe}
+state get-manifest → model_defaults.composition
+state get-page {page-id}
+state get-page-artifact {page-id, artifact: transcribe}
 ```
 
-Always runs (composition is in every page's required minimum). If `phase < transcribed`, abort.
+Always runs (composition is in every page's required minimum). Without `transcribe.json`, abort.
 
 ### Step 2 — Acquire the page lock
 
 ```
-notella-state acquire-page-lock {page-id, actor: notella-composition@<version>}
+state acquire-page-lock {page-id, actor: notella-composition}
 ```
 
 ### Step 3 — Build the prompt
@@ -57,7 +61,7 @@ Include `derived/page.jpg`.
 
 ### Step 4 — Call the model
 
-Runs on the model in `cost-controls.yaml` `model_defaults.composition` (currently `haiku`, chosen by the 2026-11-08 eval: layout zoning is a light vision task). When the orchestrator runs this stage it dispatches a subagent with that model; run directly, it uses the session model.
+Runs on the model in `manifest.yaml` `model_defaults.composition` (currently `haiku`, chosen by the 2026-11-08 eval: layout zoning is a light vision task). When the orchestrator runs this stage it dispatches a subagent with that model; run directly, it uses the session model.
 
 ### Step 5 — Validate
 
@@ -72,13 +76,13 @@ Validate against `CompositionSchema`. Sanity checks beyond schema:
 ### Step 6 — Write the artifact
 
 ```
-notella-state log-page-artifact {page-id, artifact: composition, payload: <validated>}
+state log-page-artifact {page-id, artifact: composition, payload: <validated>}
 ```
 
 ### Step 7 — Release the page lock
 
 ```
-notella-state release-page-lock {page-id, actor: notella-composition}
+state release-page-lock {page-id, actor: notella-composition}
 ```
 
 ## Idempotency
@@ -96,9 +100,9 @@ notella-state release-page-lock {page-id, actor: notella-composition}
 
 ## What this skill does NOT do
 
-- Does not extract diagram structure (nodes/edges) — that's `notella-diagram`.
-- Does not transcribe text content of zones — `notella-transcribe` already did.
-- Does not interpret meaning — that's `notella-first-pass`.
+- Does not extract diagram structure (nodes/edges) — that's `notella-drawings` (diagram).
+- Does not transcribe text content of zones — `notella-read` (transcribe) already did.
+- Does not interpret meaning — that's `notella-extract` (first-pass).
 
 ## Examples
 

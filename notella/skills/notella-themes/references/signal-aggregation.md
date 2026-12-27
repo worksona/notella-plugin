@@ -5,7 +5,7 @@ Step 2 of `notella-themes`. Before any model call, the skill computes the signal
 ## 1. Corpus selection
 
 ```
-pages = list-pages --phase>=indexed [--since S]
+pages = list-pages --phase=filed [--since S]
 ```
 
 Each page's **authoritative date** is `metadata.date` → `transcribe.extractedDate` → `meta.source_capture_time` → `meta.ingested_at` (ISO only; non-ISO values are skipped in the chain). Pages with no first-pass artifact are excluded and counted in `corpus_summary.pages_without_first_pass`.
@@ -93,7 +93,7 @@ Hints are advisory for *new* clusters; the model may disagree but must say why i
 
 ## 6. Footprints and the delta against the previous snapshot
 
-The delta is computed by rule before the model call (SKILL.md Step 3) and written into the snapshot by the skill. The previous snapshot comes from `notella-state get-themes-snapshot previous` (which migrates a legacy `longitudinal/themes.json` into `longitudinal/themes/` on first use); on a first run it is null and every list below is empty with `pages_added_since = pages_total`.
+The delta is computed by rule before the model call (SKILL.md Step 3) and written into the snapshot by the skill. The previous snapshot comes from `state get-themes-snapshot previous` (which migrates a legacy `longitudinal/themes.json` into `longitudinal/themes/` on first use); on a first run it is null and every list below is empty with `pages_added_since = pages_total`.
 
 ### 6a. Theme footprints
 

@@ -10,11 +10,11 @@ The complete longitudinal-themes prompt. No counterpart in `notella-the-app`; it
 | `{{top_projects}}` | top-5 project slugs by page count with counts |
 | `{{window_note}}` | `all time` or `since {{--since}}` when the flag was passed |
 | `{{signals_json}}` | the aggregation bundle from `signal-aggregation.md` |
-| `{{previous_themes_json}}` | the previous snapshot (`notella-state get-themes-snapshot previous`; may be null) reduced to `generated_at`, `themes[].{name, weight, trajectory, first_seen, last_seen, pages_count}`, `emergent_topics[].{name, first_seen, pages_count}`, `fading_topics[].name` — names, weights, trajectories and dates only, not descriptions |
+| `{{previous_themes_json}}` | the previous snapshot (`state get-themes-snapshot previous`; may be null) reduced to `generated_at`, `themes[].{name, weight, trajectory, first_seen, last_seen, pages_count}`, `emergent_topics[].{name, first_seen, pages_count}`, `fading_topics[].name` — names, weights, trajectories and dates only, not descriptions |
 | `{{previous_generated_at}}` | its timestamp |
 | `{{delta_json}}` | the measured delta from SKILL.md Step 3 (thresholds in `signal-aggregation.md` §6): `previous_snapshot`, `pages_added_since`, `themes_new`, `themes_gone`, `weight_changes`, `trajectory_changes`, `emergent_promoted`, `emergent_dropped` |
 
-**Call shape:** system block (cacheable, though themes runs once per refresh), one user turn. Model from `manifest.model_defaults.themes` (default `claude-opus-4-6`). Respect `cost-controls.yaml:per_task_caps.themes` (100k input / 8k output); if `{{signals_json}}` exceeds the cap, raise the frequency floor in aggregation (≥ 3 pages → ≥ 5 pages) before truncating anything. JSON only.
+**Call shape:** system block (cacheable, though themes runs once per refresh), one user turn. Model from `manifest.model_defaults.themes` (default `claude-opus-4-6`). Respect `manifest.yaml:per_task_caps.themes` (100k input / 8k output); if `{{signals_json}}` exceeds the cap, raise the frequency floor in aggregation (≥ 3 pages → ≥ 5 pages) before truncating anything. JSON only.
 
 ---
 
