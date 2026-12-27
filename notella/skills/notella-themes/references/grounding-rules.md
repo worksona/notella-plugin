@@ -50,4 +50,4 @@ On refusal the retry appends: "The following claims could not be grounded: …. 
 
 ## Reviewing a themes run
 
-The orchestrator report prints, per theme: name, weight, trajectory, pages_count, pages_added (from delta), evidence page count. A human reviewer (or `notella-review`) can mark a theme `wrong` when its evidence pages, opened, do not support the description; that verdict is logged as a `correction` event against the snapshot and the theme name is added to a `disputed` list that the next run's user prompt carries so the model must re-justify or drop it.
+The orchestrator report prints, per theme: name, weight, trajectory, pages_count, pages_added (from delta), evidence page count. A human reviewer (or `notella-run` (review)) can mark a theme `wrong` when its evidence pages, opened, do not support the description; that verdict is logged as a `correction` event against the snapshot and the theme name is added to a `disputed` list that the next run's user prompt carries so the model must re-justify or drop it.

@@ -45,7 +45,7 @@ Divide the page into a 3×3 grid of thirds, plus a margin band of ~8% of the pag
 | Value | Use when |
 | --- | --- |
 | `text` | prose, bullets, lists, headings |
-| `diagram` | nodes/edges structure (matches `notella-diagram`'s definition) |
+| `diagram` | nodes/edges structure (matches `notella-drawings` (diagram)'s definition) |
 | `sketch` | freeform drawing |
 | `table` | grid with cells |
 | `mixed` | two kinds interleaved so finely that splitting into zones would produce more than 8 |
@@ -61,6 +61,6 @@ Rough weights, combined by judgement: area (≥ 25% of page → +2), position (`
 
 ## Why this matters downstream
 
-- `notella-first-pass` receives zones and the top-3 hierarchy; a mis-labelled region changes what it treats as the page's lead.
+- `notella-extract` (first-pass) receives zones and the top-3 hierarchy; a mis-labelled region changes what it treats as the page's lead.
 - `notella-themes` counts where conclusions and decisions land (for example a habit of writing the decision bottom-right) as a conceptual-evolution signal.
 - The desktop app draws zones as hover regions on the page image using `bbox_pct`; labels feed its filter chips.

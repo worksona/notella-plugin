@@ -1,0 +1,101 @@
+# The one settings file: who you are, your projects, budgets and models.
+# Edited by hand, or by notella-run after a person's yes.
+facility:
+  owner: __OWNER__
+  timezone: __TIMEZONE__
+  created_at: '__CREATED__'
+  version: 1.0.0
+
+# One entry per project. Keywords let a page be matched to it:
+#   - slug: my-project
+#     name: My Project
+#     description: One line.
+#     keywords: [my-project, a-nickname]
+#     active: true
+projects: []
+
+# Name variants that mean one person:
+#   - canonical: Alice
+#     aliases: [alice, Alice Chen]
+people_aliases: []
+
+intake:
+  entry_grouping_window_minutes: 15
+  thumbnail_max_dim_px: 800
+
+route_plan_vocab: [transcription, semantic_structuring, diagram_interpretation, sketch_interpretation, action_decision, value_signal, tagging, composition]
+
+# Budgets, models and thresholds.
+budgets:
+  daily_usd: 10
+  monthly_usd: 200
+  per_batch_usd: 5
+  on_breach: warn
+model_defaults:
+  # haiku | sonnet | opus | fable. notella-run starts each stage on the model named here.
+  classify: sonnet
+  orientation_check: sonnet
+  intake_page_metadata: haiku
+  composition: haiku
+  metadata: haiku
+  transcribe: sonnet
+  diagram: sonnet
+  sketch: sonnet
+  first_pass: sonnet
+  actions: sonnet
+  daily_synthesis: sonnet
+  weekly_synthesis: opus
+  themes: opus
+  principles: opus
+  models: opus
+  monthly_synthesis: opus
+  review: none
+skill_toggles:
+  classify: true
+  transcribe: true
+  composition: true
+  diagram: true
+  sketch: true
+  metadata: true
+  first_pass: true
+  actions: true
+  daily_synthesis: true
+  weekly_synthesis: true
+  themes: true
+  monthly_synthesis: true
+  review: true
+per_task_caps:
+  first_pass:
+    max_input_tokens: 20000
+    max_output_tokens: 1500
+  daily_synthesis:
+    max_input_tokens: 50000
+    max_output_tokens: 3000
+  themes:
+    max_input_tokens: 100000
+    max_output_tokens: 8000
+  monthly_synthesis:
+    max_input_tokens: 80000
+    max_output_tokens: 6000
+  weekly_synthesis:
+    max_input_tokens: 60000
+    max_output_tokens: 4000
+doc_type_intensity:
+  meeting-notes: thorough
+  project-plan: thorough
+  strategy-map: thorough
+  brainstorm: thorough
+  action-list: cheap
+  personal-reflection: cheap
+  research-notes: thorough
+  framework-diagram: thorough
+  ecosystem-map: thorough
+  business-development: thorough
+  mixed: thorough
+skip_rules:
+  diagram:
+    min_content_mix_diagram: 15
+  sketch:
+    min_content_mix_diagram_plus_symbolic: 10
+  actions:
+    min_first_pass_actions: 2

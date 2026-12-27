@@ -43,7 +43,7 @@ DEFAULT_NEAR = 6
 LOCK_TTL = 300
 
 # Calibrated on the 412-page facility on 2026-11-08 plus simulated blur (see
-# skills/notella-images/references/quality-thresholds.md for the measured
+# skills/notella-read/references/quality-thresholds.md for the measured
 # distribution and the reasoning). The scanned corpus has no dark, overexposed
 # or blurry tail, so those thresholds sit outside its range at levels that
 # simulated or real degradation reaches; low-contrast sits at the corpus p5.
@@ -894,7 +894,7 @@ def orientation_status(root, pid, meta_text, raw_exif, derived_info, cleared):
     if not verified:
         # No stamp found and no confident vision verdict: the legacy classifier's "upright"
         # proved unreliable (2026-11-08 pilot: upside-down May pages passed as ok), so the
-        # page needs a vision check (notella-images) before it is trusted.
+        # page needs a vision check (notella-read) before it is trusted.
         return {"status": "unknown", "suggested": None, "sources": ["no-stamp"]}
     return {"status": "ok" if known else "unknown", "suggested": None, "sources": []}
 
@@ -1289,14 +1289,14 @@ def fix_page(root, pid, rotate, flip, reset, dry_run):
         shutil.rmtree(tmpdir, ignore_errors=True)
     follow = []
     if transcribed:
-        follow = ["notella-classify %s --reprocess (route plan + orientation on the corrected image)" % pid,
-                  "notella-transcribe %s --reprocess" % pid,
-                  "then the L1 fan-out (composition, diagram/sketch/table as routed, metadata) with --reprocess",
-                  "notella-first-pass %s --reprocess" % pid,
-                  "notella-actions %s --reprocess (if it had actions.json)" % pid,
-                  "re-synthesize the page's daily brief (notella-daily-synthesis <date> --reprocess)"]
+        follow = ["notella-read classify %s --reprocess (route plan + orientation on the corrected image)" % pid,
+                  "notella-read transcribe %s --reprocess" % pid,
+                  "then the L1 fan-out (composition, diagram/sketch as routed, metadata) with --reprocess",
+                  "notella-extract first-pass %s --reprocess" % pid,
+                  "notella-extract actions %s --reprocess (if it had actions.json)" % pid,
+                  "re-synthesize the page's daily brief (notella-brief daily <date> --reprocess)"]
     elif os.path.exists(os.path.join(pdir, "classify.json")):
-        follow = ["notella-classify %s --reprocess (classified on the old image)" % pid]
+        follow = ["notella-read classify %s --reprocess (classified on the old image)" % pid]
     out = dict(plan, status="reset" if reset else "fixed", event=ev,
                quality={"grade": q["grade"], "orientation": q["orientation"]}, follow_up=follow)
     lines = ["%s %s: derived/page.jpg + thumb.jpg rebuilt from raw (rotate %d, flip %s); event %s (%s)"
@@ -1334,7 +1334,7 @@ def cmd_fix(args):
             (" (source %s)" % args.source) if args.source else ""))
         if transcribed:
             lines.append("%d of them were already transcribed: run the reprocess chain for each "
-                         "(notella-images skill, 'After a fix'); this script calls no models." % len(transcribed))
+                         "(notella-run, references/review.md); this script calls no models." % len(transcribed))
         emit(args, {"dry_run": bool(args.dry_run), "count": len(targets), "results": results,
                     "transcribed": transcribed}, lines)
         return worst
@@ -1748,7 +1748,7 @@ def cmd_stage(args):
     for k, v in sorted(counts.items()):
         lines.append("  %-22s %d" % (k, v))
     if not args.dry_run and counts.get("staged"):
-        lines.append("Copied %d file(s) into inbox/ (sources untouched). Next: notella-orchestrator or notella-intake."
+        lines.append("Copied %d file(s) into inbox/ (sources untouched). Next: notella-run, or notella-read for intake alone."
                      % counts["staged"])
     emit(args, out, lines)
     return 0
