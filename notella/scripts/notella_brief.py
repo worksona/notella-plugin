@@ -98,9 +98,9 @@ def arrange(brief, previous=None, removed=()):
         new = [x for x in items if x.get("status") not in CLOSED + ("carried",)]
         closed = [x for x in items if x.get("status") in CLOSED]
         carried = [x for x in items if x.get("status") == "carried"]
-        # latest first inside an urgency; sort is stable, so ties keep their order
+        # raised today first, then by urgency, latest first; sort is stable, so ties keep their order
         carried.sort(key=lambda x: x["last_raised"], reverse=True)
-        carried.sort(key=lambda x: URGENCY.get(x.get("urgency"), 1))
+        carried.sort(key=lambda x: (x["last_raised"] != date, URGENCY.get(x.get("urgency"), 1)))
         new.sort(key=lambda x: URGENCY.get(x.get("urgency"), 1))
         recent = [x for x in carried if days_between(x["last_raised"], date) <= WINDOW][:limit]
         ids = {id(x) for x in recent}
@@ -136,8 +136,8 @@ def render(b, previous_date=None):
     day = dt.date.fromisoformat(b["date"]).strftime("%A")
     out = ["# Daily Intelligence — %s (%s)" % (b["date"], day), "",
            "**Theme of the day:** " + str(b.get("theme_of_day") or "—"), "",
-           "**%d pages analyzed** · %d resolved · %d carried · %d new%s" % (
-               b.get("pages_analyzed") or 0, n["resolved"], n["carried"], n["new"],
+           "**%d page%s analyzed** · %d resolved · %d carried · %d new%s" % (
+               b.get("pages_analyzed") or 0, "" if b.get("pages_analyzed") == 1 else "s", n["resolved"], n["carried"], n["new"],
                " · %d more open, not shown" % n["parked"] if n["parked"] else ""), ""]
 
     def section(title, lines):
@@ -205,7 +205,11 @@ def selftest():
     arrange(many)
     assert len(many["top_priorities"]) == 10 and len(many["parked"]["top_priorities"]) == 20
     assert {x["last_raised"] for x in many["top_priorities"]} == {"2026-01-11", "2026-01-10", "2026-01-09"}
+    many["top_priorities"][-1].update(urgency="low", last_raised="2026-01-11")
+    arrange(many)
+    assert [x["urgency"] for x in many["top_priorities"][:5]] == ["medium"] * 3 + ["low", "medium"]  # raised today, then the rest
     md = render(now, "2026-01-10")
+    assert "**1 page analyzed**" in md
     assert "· 3 carried · 1 new · 1 more open, not shown" in md and "- [ ] today — —\n- [!] again" in md
     assert "old" not in md and md.endswith("predecessor [2026-01-10](./2026-01-10.md).*\n")
     print("selftest ok")
